@@ -389,7 +389,7 @@ email,
 password,
 options:{
 data:{full_name:name},
-emailRedirectTo:SITE_URL
+emailRedirectTo:https://ogunbadejomayowa-afk.github.io/FROSTIFY/
 }
 });
 if(error){
@@ -424,7 +424,7 @@ message("Connecting to Google...");
 const {error}=await db.auth.signInWithOAuth({
 provider:"google",
 options:{
-redirectTo:SITE_URL
+redirectTo:https://ogunbadejomayowa-afk.github.io/FROSTIFY/
 }
 });
 if(error){
@@ -439,7 +439,7 @@ message("Sending password reset instructions...");
 const {error}=await db.auth.resetPasswordForEmail(
 email.trim(),
 {
-redirectTo:SITE_URL
+redirectTo:https://ogunbadejomayowa-afk.github.io/FROSTIFY/
 }
 );
 message(
