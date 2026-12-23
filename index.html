@@ -1,607 +1,90 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FROSTIFY | Your Music World</title>
-<style>
-*{box-sizing:border-box}
-body{
-margin:0;
-padding-bottom:145px;
-background:#080d18;
-color:white;
-font-family:Arial,sans-serif;
-}
-header{
-background:#101a2b;
-padding:15px;
-display:flex;
-align-items:center;
-justify-content:space-between;
-flex-wrap:wrap;
-gap:12px;
-}
-.logo{
-color:#65ddfb;
-font-size:25px;
-margin:0;
-}
-.search-box{
-display:flex;
-flex:1;
-min-width:200px;
-max-width:600px;
-gap:5px;
-}
-input{
-padding:13px;
-border:1px solid #334155;
-border-radius:8px;
-background:#172438;
-color:white;
-font-size:15px;
-}
-#search{width:100%}
-button{
-padding:11px 15px;
-border:0;
-border-radius:8px;
-background:#65ddfb;
-color:#07111e;
-font-weight:bold;
-cursor:pointer;
-margin:3px;
-}
-button:hover{opacity:.8}
-button:disabled{
-opacity:.5;
-cursor:not-allowed;
-}
-nav{
-background:#111c2d;
-padding:12px;
-text-align:center;
-}
-main{padding:18px}
-.welcome{
-background:linear-gradient(135deg,#123456,#172438);
-padding:30px 20px;
-border-radius:15px;
-margin-bottom:25px;
-}
-.welcome h2{color:#65ddfb}
-.music-grid{
-display:grid;
-grid-template-columns:repeat(auto-fit,minmax(155px,1fr));
-gap:15px;
-}
-.song{
-background:#142238;
-padding:12px;
-border-radius:12px;
-overflow:hidden;
-}
-.cover{
-width:100%;
-aspect-ratio:1;
-object-fit:cover;
-border-radius:9px;
-background:linear-gradient(135deg,#123456,#65ddfb);
-}
-.song h3{
-font-size:15px;
-overflow-wrap:anywhere;
-}
-.song p{
-color:#b9c7d8;
-font-size:13px;
-overflow-wrap:anywhere;
-}
-.song button{
-font-size:12px;
-padding:9px;
-}
-.song a{
-color:#65ddfb;
-font-size:12px;
-text-decoration:none;
-}
-.status{
-color:#65ddfb;
-margin:15px 0;
-}
-.music-player{
-position:fixed;
-bottom:0;
-left:0;
-width:100%;
-background:#101a2b;
-padding:10px;
-text-align:center;
-z-index:5;
-box-shadow:0 -5px 20px #0008;
-}
-.music-player input{
-width:35%;
-padding:0;
-accent-color:#65ddfb;
-}
-#nowPlaying{
-font-size:14px;
-margin-bottom:5px;
-}
-.empty{
-color:#aab8c9;
-padding:15px 0;
-}
-@media(max-width:600px){
-header{justify-content:center}
-.logo{
-width:100%;
-text-align:center;
-}
-.search-box{
-width:100%;
-max-width:none;
-}
-header>button{width:100%}
-main{padding:13px}
-.music-grid{
-grid-template-columns:repeat(2,minmax(0,1fr));
-gap:10px;
-}
-.song{padding:9px}
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FROSTIFY — Your Music World</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-<h1 class="logo">❄ FROSTIFY</h1>
-<form class="search-box" id="searchForm">
 
-<input
-type=“search”
-id=“search”
-placeholder=“Search songs, artists or albums…”
-autocomplete=“off”
-aria-label=“Search music”
+<header class="topbar">
+  <a class="logo" href="index.html">❄ FROSTIFY</a>
 
-🔍 Search
+  <form id="searchForm" class="search-box">
+    <input id="search" type="search"
+      placeholder="Search songs, artists or albums..."
+      autocomplete="off">
+    <button type="submit">Search</button>
+  </form>
 
-</form>
-<button onclick="location.href='auth.html'">
-My Account
-</button>
+  <a class="account-btn" href="auth.html">My Account</a>
 </header>
-<nav>
-<button onclick="showHome()">Discover</button>
-<button onclick="showFavorites()">♥ Favourites</button>
-<button onclick="showPlaylists()">♫ Playlists</button>
-</nav>
-<main>
-<section class="welcome">
-<h2>Music for every moment.</h2>
-<p>Discover new sounds. Enjoy your favourite artists.</p>
-<p>Welcome to your world of music.</p>
-</section>
-<h2 id="sectionHeading">❄ Featured Music</h2>
-<div id="songList" class="music-grid"></div>
-<h2>🌍 Explore Online Music</h2>
-<p>Discover songs, albums and artists from our online catalogue.</p>
-<p id="searchStatus" class="status">
-Search for your favourite song or artist above.
-</p>
-<div id="onlineResults" class="music-grid"></div>
-</main>
-<footer class="music-player">
-<div id="nowPlaying">Choose a song to begin</div>
-<div>
-<button onclick="previousSong()">⏮</button>
-<button onclick="togglePlay()" id="playBtn">▶</button>
-<button onclick="nextSong()">⏭</button>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h3>YOUR LIBRARY</h3>
+    <button id="discoverBtn">🏠 Discover</button>
+    <button id="favoritesBtn">❤️ Favourites</button>
+    <button id="playlistsBtn">📁 Playlists</button>
+
+    <hr>
+
+    <h3>PLAYLISTS</h3>
+    <button id="createPlaylistBtn">＋ Create playlist</button>
+    <div id="playlistNames"></div>
+  </aside>
+
+  <main class="content">
+    <section class="welcome">
+      <p class="eyebrow">WELCOME TO YOUR MUSIC WORLD</p>
+      <h1>Feel the music. <span>Live the moment.</span></h1>
+      <p>Discover songs, explore artists and enjoy your favourite sounds.</p>
+    </section>
+
+    <section id="searchSection" class="music-section">
+      <h2 id="sectionTitle">Featured Music</h2>
+      <p id="status" class="status">Explore music and discover something new.</p>
+      <div id="results" class="music-grid"></div>
+    </section>
+
+    <section id="featuredSection" class="music-section">
+      <h2>FROSTIFY Picks</h2>
+      <div id="featured" class="music-grid"></div>
+    </section>
+  </main>
 </div>
-<div>
-<input type="range" id="progress" min="0" max="100" value="0">
-<input type="range" id="volume" min="0" max="100" value="70">
+
+<div class="player">
+  <div class="now-playing">
+    <img id="playerArtwork" src="" alt="">
+    <div>
+      <strong id="playerTitle">Choose a song</strong>
+      <small id="playerArtist">FROSTIFY Music</small>
+    </div>
+  </div>
+
+  <div class="player-controls">
+    <div class="buttons">
+      <button id="previousBtn" aria-label="Previous">⏮</button>
+      <button id="playBtn" aria-label="Play or pause">▶</button>
+      <button id="nextBtn" aria-label="Next">⏭</button>
+    </div>
+    <div class="progress-row">
+      <span id="currentTime">0:00</span>
+      <input id="progress" type="range" min="0" max="100" value="0">
+      <span id="duration">0:00</span>
+    </div>
+  </div>
+
+  <div class="volume-control">
+    🔊
+    <input id="volume" type="range" min="0" max="1" step="0.01" value="0.8">
+  </div>
+
+  <audio id="audio"></audio>
 </div>
-</footer>
-<script>
-// ==================================
-// FROSTIFY MUSIC
-// ==================================
-const songs=[
-{
-id:"local1",
-title:"Northern Lights",
-artist:"Frostify Originals",
-audio:"songs/song1.mp3"
-},
-{
-id:"local2",
-title:"Midnight Dreams",
-artist:"Frostify Originals",
-audio:"songs/song2.mp3"
-},
-{
-id:"local3",
-title:"Ocean Waves",
-artist:"Frostify Originals",
-audio:"songs/song3.mp3"
-},
-{
-id:"local4",
-title:"Golden Moments",
-artist:"Frostify Originals",
-audio:"songs/song4.mp3"
-}
-];
-// ==================================
-// PAGE ELEMENTS
-// ==================================
-const audio=document.getElementById("audio");
-const songList=document.getElementById("songList");
-const onlineResults=document.getElementById("onlineResults");
-const searchStatus=document.getElementById("searchStatus");
-const searchInput=document.getElementById("search");
-const sectionHeading=document.getElementById("sectionHeading");
-const nowPlaying=document.getElementById("nowPlaying");
-const playBtn=document.getElementById("playBtn");
-const progress=document.getElementById("progress");
-const volume=document.getElementById("volume");
-// ==================================
-// SAVED INFORMATION
-// ==================================
-function loadStorage(key,fallback){
-try{
-return JSON.parse(localStorage.getItem(key))||fallback;
-}catch{
-return fallback;
-}
-}
-let favorites=loadStorage("frostifyFavorites",[]);
-let playlists=loadStorage("frostifyPlaylists",[]);
-function saveData(){
-localStorage.setItem("frostifyFavorites",JSON.stringify(favorites));
-localStorage.setItem("frostifyPlaylists",JSON.stringify(playlists));
-}
-// ==================================
-// MUSIC PLAYER
-// ==================================
-let currentQueue=[];
-let currentIndex=0;
-function playSong(song,queue){
-currentQueue=queue;
-currentIndex=queue.findIndex(
-item=>item.id===song.id
-);
-if(currentIndex<0)currentIndex=0;
-const source=song.previewUrl||song.audio;
-if(!source){
-alert("No playable audio is available.");
-return;
-}
-audio.src=source;
-nowPlaying.textContent=
-song.title+" — "+song.artist;
-audio.play().catch(()=>{
-alert("Unable to play this song. Try another preview.");
-});
-}
-function togglePlay(){
-if(!audio.src){
-if(songs.length)playSong(songs[0],songs);
-return;
-}
-if(audio.paused){
-audio.play().catch(()=>{});
-}else{
-audio.pause();
-}
-}
-function nextSong(){
-if(!currentQueue.length)return;
-currentIndex=(currentIndex+1)%currentQueue.length;
-playSong(currentQueue[currentIndex],currentQueue);
-}
-function previousSong(){
-if(!currentQueue.length)return;
-currentIndex=
-(currentIndex-1+currentQueue.length)%currentQueue.length;
-playSong(currentQueue[currentIndex],currentQueue);
-}
-audio.onplay=()=>{
-playBtn.textContent="⏸";
-};
-audio.onpause=()=>{
-playBtn.textContent="▶";
-};
-audio.ontimeupdate=()=>{
-if(audio.duration){
-progress.value=audio.currentTime/audio.duration*100;
-}
-};
-audio.onloadedmetadata=()=>{
-progress.value=0;
-};
-audio.onended=()=>{
-if(currentQueue.length)nextSong();
-};
-progress.oninput=()=>{
-if(audio.duration){
-audio.currentTime=progress.value/100*audio.duration;
-}
-};
-volume.oninput=()=>{
-audio.volume=volume.value/100;
-};
-audio.volume=.7;
-// ==================================
-// FAVOURITES
-// ==================================
-function isFavorite(song){
-return favorites.some(item=>item.id===song.id);
-}
-function favoriteSong(song){
-if(isFavorite(song)){
-favorites=favorites.filter(item=>item.id!==song.id);
-}else{
-favorites.push(song);
-}
-saveData();
-showFavorites();
-}
-function createFavoriteButton(song){
-const button=document.createElement("button");
-button.textContent=isFavorite(song)?"♥ Saved":"♡ Save";
-button.onclick=()=>favoriteSong(song);
-return button;
-}
-// ==================================
-// DISPLAY SONGS
-// ==================================
-function displaySongs(list){
-songList.innerHTML="";
-if(!list.length){
-songList.innerHTML='<p class="empty">Nothing to display yet.</p>';
-return;
-}
-list.forEach(song=>{
-const card=document.createElement("div");
-card.className="song";
-const cover=document.createElement("img");
-cover.className="cover";
-cover.src=song.artwork||"";
-cover.alt="Album artwork";
-if(!song.artwork){
-cover.style.display="none";
-}
-const title=document.createElement("h3");
-title.textContent=song.title;
-const artist=document.createElement("p");
-artist.textContent=song.artist;
-const play=document.createElement("button");
-play.textContent="▶ Play";
-play.onclick=()=>playSong(song,list);
-card.append(
-cover,
-title,
-artist,
-play,
-createFavoriteButton(song)
-);
-songList.appendChild(card);
-});
-}
-// ==================================
-// HOME
-// ==================================
-function showHome(){
-sectionHeading.textContent="❄ Featured Music";
-displaySongs(songs);
-onlineResults.innerHTML="";
-searchInput.value="";
-searchStatus.textContent=
-"Search for your favourite music above.";
-}
-// ==================================
-// FAVOURITES
-// ==================================
-function showFavorites(){
-sectionHeading.textContent="♥ My Favourites";
-displaySongs(favorites);
-onlineResults.innerHTML="";
-searchStatus.textContent="Your saved music.";
-}
-// ==================================
-// PLAYLISTS
-// ==================================
-function showPlaylists(){
-sectionHeading.textContent="♫ My Playlists";
-songList.innerHTML="";
-onlineResults.innerHTML="";
-searchStatus.textContent="Manage your personal playlists.";
-playlists.forEach((playlist,index)=>{
-const card=document.createElement("div");
-card.className="song";
-const title=document.createElement("h3");
-title.textContent=playlist.name;
-const count=document.createElement("p");
-count.textContent=playlist.songs.length+" songs";
-const open=document.createElement("button");
-open.textContent="Open";
-open.onclick=()=>{
-sectionHeading.textContent=playlist.name;
-displaySongs(playlist.songs);
-};
-const remove=document.createElement("button");
-remove.textContent="Delete";
-remove.onclick=()=>{
-if(confirm("Delete this playlist?")){
-playlists.splice(index,1);
-saveData();
-showPlaylists();
-}
-};
-card.append(title,count,open,remove);
-songList.appendChild(card);
-});
-const create=document.createElement("button");
-create.textContent="+ Create Playlist";
-create.onclick=createPlaylist;
-songList.appendChild(create);
-}
-function createPlaylist(){
-const name=prompt("Enter your playlist name:");
-if(!name||!name.trim())return;
-playlists.push({
-name:name.trim(),
-songs:[]
-});
-saveData();
-showPlaylists();
-}
-// ==================================
-// ADD SONG TO PLAYLIST
-// ==================================
-function addToPlaylist(song){
-if(!playlists.length){
-alert("Create a playlist first.");
-return;
-}
-const names=playlists.map(
-(playlist,index)=>(index+1)+". "+playlist.name
-).join("\n");
-const choice=Number(prompt(
-"Choose a playlist by entering its number:\n"+names
-));
-const playlist=playlists[choice-1];
-if(!playlist){
-alert("Invalid playlist selection.");
-return;
-}
-if(!playlist.songs.some(item=>item.id===song.id)){
-playlist.songs.push(song);
-saveData();
-alert("Song added to "+playlist.name);
-}else{
-alert("This song is already in that playlist.");
-}
-}
-// ==================================
-// ONLINE MUSIC SEARCH
-// ==================================
-let searchTimer;
-let searchRequest=0;
-async function searchOnlineMusic(query){
-const request=++searchRequest;
-onlineResults.innerHTML="";
-searchStatus.textContent="Searching online music...";
-try{
-const url=
-"https://itunes.apple.com/search?term="+
-encodeURIComponent(query)+
-"&entity=song&limit=50";
-const response=await fetch(url);
-if(!response.ok){
-throw new Error("Search service unavailable");
-}
-const data=await response.json();
-if(request!==searchRequest)return;
-if(!data.results.length){
-searchStatus.textContent="No matching music found.";
-return;
-}
-searchStatus.textContent=
-data.resultCount+" results found.";
-const queue=data.results.map(item=>({
-id:"online"+item.trackId,
-title:item.trackName||"Unknown song",
-artist:item.artistName||"Unknown artist",
-album:item.collectionName||"Unknown album",
-artwork:item.artworkUrl100?
-item.artworkUrl100.replace("100x100","300x300"):"",
-previewUrl:item.previewUrl||"",
-releaseDate:item.releaseDate||"",
-link:item.trackViewUrl||""
-}));
-queue.forEach(song=>{
-const card=document.createElement("div");
-card.className="song";
-const cover=document.createElement("img");
-cover.className="cover";
-cover.src=song.artwork;
-cover.alt="Album cover";
-cover.loading="lazy";
-const title=document.createElement("h3");
-title.textContent=song.title;
-const artist=document.createElement("p");
-artist.textContent="Artist: "+song.artist;
-const album=document.createElement("p");
-album.textContent="Album: "+song.album;
-const year=document.createElement("p");
-year.textContent=song.releaseDate?
-"Released: "+new Date(song.releaseDate).getFullYear():"";
-const play=document.createElement("button");
-play.textContent=song.previewUrl?
-"▶ Play Preview":"Preview unavailable";
-play.disabled=!song.previewUrl;
-play.onclick=()=>playSong(song,queue);
-const save=createFavoriteButton(song);
-const add=document.createElement("button");
-add.textContent="+ Playlist";
-add.onclick=()=>addToPlaylist(song);
-const link=document.createElement("a");
-link.href=song.link||"#";
-link.target="_blank";
-link.rel="noopener noreferrer";
-link.textContent="Open in Apple Music";
-card.append(
-cover,title,artist,album,year,
-play,save,add,
-document.createElement("br"),
-link
-);
-onlineResults.appendChild(card);
-});
-}catch(error){
-if(request!==searchRequest)return;
-console.error(error);
-searchStatus.textContent=
-"Search failed. Check your internet connection and try again.";
-}
-}
-// ==================================
-// SEARCH BAR
-// ==================================
-document.getElementById("searchForm").onsubmit=e=>{
-e.preventDefault();
-const query=searchInput.value.trim();
-if(query.length<2){
-searchStatus.textContent="Enter at least two letters.";
-return;
-}
-clearTimeout(searchTimer);
-searchOnlineMusic(query);
-};
-searchInput.addEventListener("input",()=>{
-clearTimeout(searchTimer);
-const query=searchInput.value.trim();
-if(query.length<2){
-searchRequest++;
-onlineResults.innerHTML="";
-searchStatus.textContent=
-"Search for your favourite music above.";
-return;
-}
-searchTimer=setTimeout(()=>{
-searchOnlineMusic(query);
-},500);
-});
-// ==================================
-// START WEBSITE
-// ==================================
-showHome();
-</script>
+
+<script src="script.js"></script>
 </body>
 </html>
