@@ -1,353 +1,238 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FROSTIFY | Account</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-* {
-    box-sizing: border-box;
-}
-body {
-    margin: 0;
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    background: #080d18;
-    color: white;
-    font-family: Arial, sans-serif;
-}
-.container {
-    width: 100%;
-    max-width: 420px;
-    background: #142238;
-    padding: 30px;
-    border-radius: 18px;
-    box-shadow: 0 10px 40px #0008;
-}
-h1 {
-    color: #65ddfb;
-    text-align: center;
-}
-h2 {
-    text-align: center;
-}
-p {
-    color: #cbd5e1;
-    text-align: center;
-}
-input {
-    width: 100%;
-    padding: 14px;
-    margin: 9px 0;
-    border-radius: 8px;
-    border: 1px solid #334155;
-    background: #080d18;
-    color: white;
-    font-size: 15px;
-}
-button {
-    width: 100%;
-    padding: 14px;
-    margin: 8px 0;
-    border: none;
-    border-radius: 8px;
-    background: #65ddfb;
-    color: #07111e;
-    font-weight: bold;
-    font-size: 15px;
-    cursor: pointer;
-}
-button:hover {
-    opacity: .85;
-}
-.google {
-    background: white;
-    color: #111827;
-}
-.secondary {
-    background: #263b56;
-    color: white;
-}
-#message {
-    min-height: 25px;
-    overflow-wrap: anywhere;
-    line-height: 1.5;
-}
-a {
-    color: #65ddfb;
-    text-decoration: none;
-}
-[hidden] {
-    display: none !important;
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FROSTIFY — Account</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .auth-box {
+      background: #121e30;
+      padding: 30px;
+      width: 100%;
+      max-width: 430px;
+      border-radius: 18px;
+    }
+    .auth-box h1 {
+      color: #48e6a0;
+      margin-bottom: 10px;
+    }
+    .auth-box p {
+      color: #aab7c9;
+      margin-bottom: 18px;
+    }
+    .auth-box input {
+      width: 100%;
+      padding: 13px;
+      margin: 8px 0;
+      border-radius: 8px;
+      border: 1px solid #304057;
+      background: #202c3e;
+      color: white;
+      outline: none;
+    }
+    .auth-box button {
+      width: 100%;
+      padding: 13px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #35d995;
+      color: #07150f;
+      font-weight: bold;
+    }
+    .auth-box .google {
+      background: white;
+      color: #222;
+    }
+    .auth-box a {
+      color: #48e6a0;
+      display: inline-block;
+      margin-top: 15px;
+      text-decoration: none;
+    }
+    #message {
+      margin-top: 15px;
+      font-size: 14px;
+    }
+  </style>
 </head>
 <body>
-<div class="container">
-<h1>❄ FROSTIFY</h1>
-<p>Your music. Your world.</p>
-<!-- SIGN UP -->
-<section id="signupSection">
-<h2>Create Account</h2>
-<form id="signupForm">
-
-Create Account
-
-</form>
-<button class="google" id="googleSignup">
-Continue with Google
-</button>
-<button class="secondary" id="showLogin">
-Already have an account? Login
-</button>
-</section>
-<!-- LOGIN -->
-<section id="loginSection" hidden>
-<h2>Welcome Back</h2>
-<form id="loginForm">
-
-Login
-
-</form>
-<button class="google" id="googleLogin">
-Login with Google
-</button>
-<button class="secondary" id="forgotPassword">
-Forgot Password?
-</button>
-<button class="secondary" id="showSignup">
-Create a New Account
-</button>
-</section>
-<!-- PASSWORD RESET -->
-<section id="resetSection" hidden>
-<h2>Reset Password</h2>
-<form id="resetForm">
-
-Update Password
-
-</form>
-</section>
-<!-- USER PROFILE -->
-<section id="profileSection" hidden>
-<h2>My Account</h2>
-<p id="profileName"></p>
-<p id="profileEmail"></p>
-
-Logout
-
-</section>
-<p id="message" aria-live="polite"></p>
-<p>
-<a href="index.html">Return to FROSTIFY Music</a>
-</p>
+<div class="auth-box">
+  <h1>❄ FROSTIFY</h1>
+  <p>Your music world starts here.</p>
+  <div id="accountForms">
+    <h2>Create Account</h2>
+    <input id="fullName" type="text" placeholder="Full name">
+    <input id="signupEmail" type="email" placeholder="Email address">
+    <input id="signupPassword" type="password" placeholder="Create password">
+    <button id="signupButton">Create Account</button>
+    <hr style="margin:20px 0;border-color:#304057">
+    <h2>Login</h2>
+    <input id="loginEmail" type="email" placeholder="Email address">
+    <input id="loginPassword" type="password" placeholder="Password">
+    <button id="loginButton">Login</button>
+    <button id="googleButton" class="google">Continue with Google</button>
+    <button id="forgotButton">Forgot Password?</button>
+  </div>
+  <div id="profileArea" hidden>
+    <h2>Welcome to FROSTIFY!</h2>
+    <p id="profileEmail"></p>
+    <button id="logoutButton">Logout</button>
+  </div>
+  <div id="passwordArea" hidden>
+    <h2>Choose a new password</h2>
+    <input id="newPassword" type="password" placeholder="New password">
+    <button id="updatePasswordButton">Update Password</button>
+  </div>
+  <p id="message"></p>
+  <a href="index.html">← Back to FROSTIFY</a>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-// SUPABASE PROJECT DETAILS
-const SUPABASE_URL =
-"https://gpsefofycuciijcftldj.supabase.co";
-const SUPABASE_KEY =
-"sb_publishable_0rSNW2RBz6uD27fm9leH7g_9glH_RHN";
-const SITE_URL =
-"https://ogunbadejomayowa-afk.github.io/FROSTIFY/";
-const AUTH_URL = SITE_URL + "auth.html";
-const db = window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
+const SUPABASE_URL = "https://gpsefofycuciijcftldj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_0rSNW2RBz6uD27fm9leH7g_9glH_RHN";
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
 );
-// PAGE ELEMENTS
-const signupSection =
-document.getElementById("signupSection");
-const loginSection =
-document.getElementById("loginSection");
-const resetSection =
-document.getElementById("resetSection");
-const profileSection =
-document.getElementById("profileSection");
-const messageBox =
-document.getElementById("message");
+const message = document.getElementById("message");
+const accountForms = document.getElementById("accountForms");
+const profileArea = document.getElementById("profileArea");
+const passwordArea = document.getElementById("passwordArea");
 function showMessage(text) {
-    messageBox.textContent = text;
+  message.textContent = text;
 }
-function showSection(section) {
-    signupSection.hidden = true;
-    loginSection.hidden = true;
-    resetSection.hidden = true;
-    profileSection.hidden = true;
-    section.hidden = false;
+async function updateAccountView() {
+  const { data } = await supabaseClient.auth.getSession();
+  const user = data.session?.user;
+  if (user) {
+    accountForms.hidden = true;
+    profileArea.hidden = false;
+    document.getElementById("profileEmail").textContent = user.email;
+  } else {
+    accountForms.hidden = false;
+    profileArea.hidden = true;
+  }
 }
-// SWITCH BETWEEN LOGIN AND SIGNUP
-document.getElementById("showLogin").onclick = () => {
-    showSection(loginSection);
-    showMessage("");
-};
-document.getElementById("showSignup").onclick = () => {
-    showSection(signupSection);
-    showMessage("");
-};
-// CREATE ACCOUNT
-document.getElementById("signupForm").onsubmit =
-async (event) => {
-    event.preventDefault();
-    showMessage("Creating your account...");
-    const name =
-    document.getElementById("fullName").value.trim();
-    const email =
-    document.getElementById("signupEmail").value.trim();
-    const password =
-    document.getElementById("signupPassword").value;
-    const { data, error } = await db.auth.signUp({
-        email,
-        password,
-        options: {
-            data: {
-                full_name: name
-            },
-            emailRedirectTo: AUTH_URL
-        }
-    });
-    if (error) {
-        showMessage(error.message);
-        return;
+document.getElementById("signupButton").addEventListener("click", async () => {
+  const fullName = document.getElementById("fullName").value.trim();
+  const email = document.getElementById("signupEmail").value.trim();
+  const password = document.getElementById("signupPassword").value;
+  if (!fullName || !email || !password) {
+    showMessage("Please fill in all registration details.");
+    return;
+  }
+  if (password.length < 6) {
+    showMessage("Your password must contain at least 6 characters.");
+    return;
+  }
+  showMessage("Creating your account...");
+  const { data, error } = await supabaseClient.auth.signUp({
+    email,
+    password,
+    options: {
+      data: { full_name: fullName },
+      emailRedirectTo: "https://ogunbadejomayowa-afk.github.io/FROSTIFY/"
     }
-    if (data.session) {
-        showMessage("Account created successfully!");
-    } else {
-        showMessage(
-            "Account created. Please check your email to confirm your account."
-        );
-    }
-};
-// LOGIN
-document.getElementById("loginForm").onsubmit =
-async (event) => {
-    event.preventDefault();
-    showMessage("Logging in...");
-    const email =
-    document.getElementById("loginEmail").value.trim();
-    const password =
-    document.getElementById("loginPassword").value;
-    const { error } = await db.auth.signInWithPassword({
-        email,
-        password
-    });
-    if (error) {
-        showMessage(error.message);
-        return;
-    }
-    showMessage("Login successful!");
-};
-// GOOGLE LOGIN
-async function googleLogin() {
-    showMessage("Connecting to Google...");
-    const { error } = await db.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-            redirectTo: AUTH_URL
-        }
-    });
-    if (error) {
-        showMessage(error.message);
-    }
-}
-document.getElementById("googleLogin").onclick =
-googleLogin;
-document.getElementById("googleSignup").onclick =
-googleLogin;
-// FORGOT PASSWORD
-document.getElementById("forgotPassword").onclick =
-async () => {
-    const email = prompt(
-        "Enter your registered email address:"
-    );
-    if (!email || !email.trim()) return;
-    showMessage("Sending password reset instructions...");
-    const { error } =
-    await db.auth.resetPasswordForEmail(
-        email.trim(),
-        {
-            redirectTo: AUTH_URL
-        }
-    );
-    if (error) {
-        showMessage(error.message);
-    } else {
-        showMessage(
-            "Check your email for password reset instructions."
-        );
-    }
-};
-// UPDATE PASSWORD
-document.getElementById("resetForm").onsubmit =
-async (event) => {
-    event.preventDefault();
-    const password =
-    document.getElementById("newPassword").value;
-    showMessage("Updating password...");
-    const { error } = await db.auth.updateUser({
-        password
-    });
-    if (error) {
-        showMessage(error.message);
-        return;
-    }
-    await db.auth.signOut();
-    showSection(loginSection);
-    showMessage("Password updated successfully. You can now log in.");
-};
-// DISPLAY PROFILE
-function displayProfile(user) {
-    if (!user) {
-        showSection(loginSection);
-        return;
-    }
-    showSection(profileSection);
-    document.getElementById("profileName").textContent =
-    "Name: " +
-    (user.user_metadata.full_name || "FROSTIFY User");
-    document.getElementById("profileEmail").textContent =
-    "Email: " + user.email;
-}
-// LOGOUT
-document.getElementById("logoutButton").onclick =
-async () => {
-    const { error } = await db.auth.signOut();
-    if (error) {
-        showMessage(error.message);
-        return;
-    }
-    showSection(loginSection);
-    showMessage("You have logged out successfully.");
-};
-// CHECK EXISTING SESSION
-async function initializeAccount() {
-    const { data, error } = await db.auth.getSession();
-    if (error) {
-        showMessage(error.message);
-        return;
-    }
-    displayProfile(data.session?.user || null);
-}
-// LISTEN FOR ACCOUNT CHANGES
-db.auth.onAuthStateChange((event, session) => {
-    if (event === "PASSWORD_RECOVERY") {
-        showSection(resetSection);
-        showMessage("Enter your new password.");
-        return;
-    }
-    if (event === "SIGNED_IN") {
-        displayProfile(session?.user || null);
-    }
-    if (event === "SIGNED_OUT") {
-        showSection(loginSection);
-    }
+  });
+  if (error) {
+    showMessage(error.message);
+    return;
+  }
+  if (data.session) {
+    showMessage("Account created successfully!");
+    updateAccountView();
+  } else {
+    showMessage("Account created. Check your email to confirm registration.");
+  }
 });
-// START
-initializeAccount();
+document.getElementById("loginButton").addEventListener("click", async () => {
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+  if (!email || !password) {
+    showMessage("Enter your email and password.");
+    return;
+  }
+  showMessage("Logging in...");
+  const { error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+  if (error) {
+    showMessage(error.message);
+  } else {
+    showMessage("Login successful!");
+    updateAccountView();
+  }
+});
+document.getElementById("googleButton").addEventListener("click", async () => {
+  const { error } = await supabaseClient.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: "https://ogunbadejomayowa-afk.github.io/FROSTIFY/"
+    }
+  });
+  if (error) showMessage(error.message);
+});
+document.getElementById("forgotButton").addEventListener("click", async () => {
+  const email = document.getElementById("loginEmail").value.trim();
+  if (!email) {
+    showMessage("Enter your email in the login email box first.");
+    return;
+  }
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+    redirectTo: "https://ogunbadejomayowa-afk.github.io/FROSTIFY/auth.html"
+  });
+  if (error) {
+    showMessage(error.message);
+  } else {
+    showMessage("Password reset link sent. Check your email.");
+  }
+});
+document.getElementById("logoutButton").addEventListener("click", async () => {
+  const { error } = await supabaseClient.auth.signOut();
+  if (error) {
+    showMessage(error.message);
+  } else {
+    showMessage("You have logged out.");
+    updateAccountView();
+  }
+});
+document.getElementById("updatePasswordButton")
+  .addEventListener("click", async () => {
+    const password = document.getElementById("newPassword").value;
+    if (password.length < 6) {
+      showMessage("Password must contain at least 6 characters.");
+      return;
+    }
+    const { error } = await supabaseClient.auth.updateUser({ password });
+    if (error) {
+      showMessage(error.message);
+    } else {
+      showMessage("Password updated successfully.");
+      passwordArea.hidden = true;
+      updateAccountView();
+    }
+  });
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY") {
+    accountForms.hidden = true;
+    profileArea.hidden = true;
+    passwordArea.hidden = false;
+    showMessage("Enter your new password below.");
+  }
+  if (session && event !== "PASSWORD_RECOVERY") {
+    updateAccountView();
+  }
+});
+updateAccountView();
 </script>
 </body>
 </html>
