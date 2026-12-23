@@ -1,0 +1,403 @@
+r'''<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="theme-color" content="#071b18">
+
+  <title>Artist Dashboard | FROSTIFY</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+
+    body { background:#071b18; color:#f5f7f6; font-family:Arial,sans-serif; margin:0; }
+
+    .artist-wrap { width:min(920px,92%); margin:35px auto 110px; }
+
+    .artist-top { display:flex; justify-content:space-between; align-items:center; gap:15px; flex-wrap:wrap; }
+
+    .artist-top a { color:#9ee7c4; text-decoration:none; }
+
+    .artist-panel { background:#102923; border:1px solid #245044; border-radius:18px; padding:22px; margin-top:22px; }
+
+    h1 { margin-bottom:6px; } .muted { color:#b5c8c0; }
+
+    form { display:grid; gap:14px; margin-top:18px; }
+
+    label { display:grid; gap:7px; font-weight:600; }
+
+    input, select, button { box-sizing:border-box; width:100%; border:0; border-radius:10px; padding:13px; font:inherit; }
+
+    input, select { background:#f5f7f6; color:#15221d; }
+
+    button { background:#36c982; color:#062017; font-weight:700; cursor:pointer; }
+
+    button:disabled { opacity:.6; cursor:wait; }
+
+    .secondary { width:auto; padding:10px 15px; background:#24483d; color:#fff; }
+
+    .status { margin-top:12px; min-height:22px; color:#9ee7c4; }
+
+    .song-row { border-top:1px solid #2a4a40; padding:13px 0; display:flex; justify-content:space-between; gap:12px; }
+
+    .badge { color:#ffe09a; text-transform:capitalize; }
+
+    @media (max-width:600px) { .artist-panel { padding:17px; } .song-row { display:block; } }
+
+  </style>
+
+</head>
+
+<body>
+
+  <main class="artist-wrap">
+
+    <div class="artist-top">
+
+      <a href="index.html">← Back to FROSTIFY</a>
+
+      <button class="secondary" id="logoutBtn" type="button">Log out</button>
+
+    </div>
+
+    <section class="artist-panel">
+
+      <h1>Artist Dashboard 🎵</h1>
+
+      <p class="muted">Upload music you own or have permission to distribute. New uploads are sent for approval before listeners can play them.</p>
+
+      <p id="accountInfo" class="muted">Checking your account…</p>
+
+      <h2>Upload a song</h2>
+
+      <form id="uploadForm">
+
+        <label>Song title
+
+          <input id="title" type="text" maxlength="150" required placeholder="Enter song title">
+
+        </label>
+
+        <label>Album (optional)
+
+          <input id="album" type="text" maxlength="150" placeholder="Enter album name">
+
+        </label>
+
+        <label>Genre (optional)
+
+          <input id="genre" type="text" maxlength="80" placeholder="e.g. Afrobeats">
+
+        </label>
+
+        <label>Audio file (MP3, M4A, WAV)
+
+          <input id="audioFile" type="file" accept=".mp3,.m4a,.wav,audio/mpeg,audio/mp4,audio/wav" required>
+
+        </label>
+
+        <label>Cover artwork (JPG, PNG, WEBP)
+
+          <input id="coverFile" type="file" accept="image/jpeg,image/png,image/webp" required>
+
+        </label>
+
+        <label style="display:flex;grid-template-columns:auto 1fr;align-items:start;font-weight:400;">
+
+          <input id="rightsConfirm" type="checkbox" required style="width:auto;margin-top:3px;">
+
+          I confirm I own these recordings and artwork or have permission to upload and distribute them.
+
+        </label>
+
+        <button id="uploadBtn" type="submit">Upload song for approval</button>
+
+      </form>
+
+      <p class="status" id="uploadStatus" role="status"></p>
+
+    </section>
+
+    <section class="artist-panel">
+
+      <h2>My uploads</h2>
+
+      <p class="muted">Track the approval status of your songs here.</p>
+
+      <div id="mySongs">Loading your uploads…</div>
+
+      <p class="status" id="listStatus" role="status"></p>
+
+    </section>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+
+    const SUPABASE_URL = "https://gpsefofycuciijcftldj.supabase.co";
+
+    const SUPABASE_KEY = "sb_publishable_0rSNW2RBz6uD27fm9leH7g_9glH_RHN";
+
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const form = document.getElementById("uploadForm");
+
+    const uploadBtn = document.getElementById("uploadBtn");
+
+    const uploadStatus = document.getElementById("uploadStatus");
+
+    const mySongs = document.getElementById("mySongs");
+
+    let currentUser = null;
+
+    function safeText(value) {
+
+      const node = document.createElement("span");
+
+      node.textContent = value || "";
+
+      return node.innerHTML;
+
+    }
+
+    async function getSignedInUser() {
+
+      const { data, error } = await supabaseClient.auth.getUser();
+
+      if (error || !data.user) {
+
+        window.location.href = "auth.html";
+
+        return null;
+
+      }
+
+      return data.user;
+
+    }
+
+    async function loadMySongs() {
+
+      const { data, error } = await supabaseClient
+
+        .from("songs")
+
+        .select("id,title,album,genre,status,created_at")
+
+        .eq("artist_id", currentUser.id)
+
+        .order("created_at", { ascending: false });
+
+      if (error) {
+
+        mySongs.textContent = "Could not load uploads: " + error.message;
+
+        return;
+
+      }
+
+      if (!data || data.length === 0) {
+
+        mySongs.textContent = "You have not uploaded any songs yet.";
+
+        return;
+
+      }
+
+      mySongs.innerHTML = data.map(song => `
+
+        <div class="song-row">
+
+          <div><strong>${safeText(song.title)}</strong>
+
+            <div class="muted">${safeText(song.album || "Single")} · ${safeText(song.genre || "Genre not specified")}</div>
+
+          </div>
+
+          <span class="badge">${safeText(song.status || "pending")}</span>
+
+        </div>`).join("");
+
+    }
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+
+      await supabaseClient.auth.signOut();
+
+      window.location.href = "auth.html";
+
+    });
+
+    form.addEventListener("submit", async (event) => {
+
+      event.preventDefault();
+
+      uploadStatus.textContent = "";
+
+      if (!currentUser) return;
+
+      const title = document.getElementById("title").value.trim();
+
+      const album = document.getElementById("album").value.trim();
+
+      const genre = document.getElementById("genre").value.trim();
+
+      const audioFile = document.getElementById("audioFile").files[0];
+
+      const coverFile = document.getElementById("coverFile").files[0];
+
+      if (!audioFile || !coverFile) {
+
+        uploadStatus.textContent = "Choose both an audio file and cover artwork.";
+
+        return;
+
+      }
+
+      const allowedAudio = ["audio/mpeg", "audio/mp4", "audio/x-m4a", "audio/wav", "audio/x-wav"];
+
+      const allowedImages = ["image/jpeg", "image/png", "image/webp"];
+
+      if (audioFile.type && !allowedAudio.includes(audioFile.type)) {
+
+        uploadStatus.textContent = "Please choose an MP3, M4A or WAV audio file.";
+
+        return;
+
+      }
+
+      if (coverFile.type && !allowedImages.includes(coverFile.type)) {
+
+        uploadStatus.textContent = "Please choose a JPG, PNG or WEBP cover image.";
+
+        return;
+
+      }
+
+      if (audioFile.size > 50 * 1024 * 1024) {
+
+        uploadStatus.textContent = "The audio file is too large. Maximum size is 50 MB for now.";
+
+        return;
+
+      }
+
+      if (coverFile.size > 5 * 1024 * 1024) {
+
+        uploadStatus.textContent = "The cover image is too large. Maximum size is 5 MB.";
+
+        return;
+
+      }
+
+      uploadBtn.disabled = true;
+
+      uploadBtn.textContent = "Uploading…";
+
+      let audioPath = null;
+
+      let coverPath = null;
+
+      try {
+
+        const folder = currentUser.id;
+
+        const cleanAudioName = audioFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+
+        const cleanCoverName = coverFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+
+        audioPath = `${folder}/${Date.now()}-${cleanAudioName}`;
+
+        coverPath = `${folder}/${Date.now()}-${cleanCoverName}`;
+
+        const audioUpload = await supabaseClient.storage.from("music").upload(audioPath, audioFile, {
+
+          cacheControl: "3600", upsert: false, contentType: audioFile.type || "audio/mpeg"
+
+        });
+
+        if (audioUpload.error) throw new Error("Audio upload failed: " + audioUpload.error.message);
+
+        const coverUpload = await supabaseClient.storage.from("covers").upload(coverPath, coverFile, {
+
+          cacheControl: "3600", upsert: false, contentType: coverFile.type || "image/jpeg"
+
+        });
+
+        if (coverUpload.error) throw new Error("Artwork upload failed: " + coverUpload.error.message);
+
+        const { error: insertError } = await supabaseClient.from("songs").insert({
+
+          artist_id: currentUser.id,
+
+          title,
+
+          album: album || null,
+
+          genre: genre || null,
+
+          audio_path: audioPath,
+
+          cover_path: coverPath,
+
+          status: "pending"
+
+        });
+
+        if (insertError) throw new Error("Song details could not be saved: " + insertError.message);
+
+        uploadStatus.textContent = "Upload successful! Your song is now waiting for FROSTIFY approval.";
+
+        form.reset();
+
+        await loadMySongs();
+
+      } catch (error) {
+
+        uploadStatus.textContent = error.message || "Something went wrong. Please try again.";
+
+      } finally {
+
+        uploadBtn.disabled = false;
+
+        uploadBtn.textContent = "Upload song for approval";
+
+      }
+
+    });
+
+    (async function startDashboard() {
+
+      currentUser = await getSignedInUser();
+
+      if (!currentUser) return;
+
+      const displayName = currentUser.user_metadata?.full_name || currentUser.email;
+
+      document.getElementById("accountInfo").textContent = "Signed in as " + displayName;
+
+      await loadMySongs();
+
+    })();
+
+  </script>
+
+</body>
+
+</html>
+
+'''
+
+path = Path("/mnt/data/artist.html")
+
+path.write_text(content, encoding="utf-8")
+
+print(f"Created {path}")
