@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FROSTIFY | Account</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: #080d18;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+.container {
+    width: 100%;
+    max-width: 420px;
+    background: #142238;
+    padding: 30px;
+    border-radius: 18px;
+    box-shadow: 0 10px 40px #0008;
+}
+h1 {
+    color: #65ddfb;
+    text-align: center;
+}
+h2 {
+    text-align: center;
+}
+p {
+    color: #cbd5e1;
+    text-align: center;
+}
+input {
+    width: 100%;
+    padding: 14px;
+    margin: 9px 0;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #080d18;
+    color: white;
+    font-size: 15px;
+}
+button {
+    width: 100%;
+    padding: 14px;
+    margin: 8px 0;
+    border: none;
+    border-radius: 8px;
+    background: #65ddfb;
+    color: #07111e;
+    font-weight: bold;
+    font-size: 15px;
+    cursor: pointer;
+}
+button:hover {
+    opacity: .85;
+}
+.google {
+    background: white;
+    color: #111827;
+}
+.secondary {
+    background: #263b56;
+    color: white;
+}
+#message {
+    min-height: 25px;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+}
+a {
+    color: #65ddfb;
+    text-decoration: none;
+}
+[hidden] {
+    display: none !important;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>❄ FROSTIFY</h1>
+<p>Your music. Your world.</p>
+<!-- SIGN UP -->
+<section id="signupSection">
+<h2>Create Account</h2>
+<form id="signupForm">
+
+Create Account
+
+</form>
+<button class="google" id="googleSignup">
+Continue with Google
+</button>
+<button class="secondary" id="showLogin">
+Already have an account? Login
+</button>
+</section>
+<!-- LOGIN -->
+<section id="loginSection" hidden>
+<h2>Welcome Back</h2>
+<form id="loginForm">
+
+Login
+
+</form>
+<button class="google" id="googleLogin">
+Login with Google
+</button>
+<button class="secondary" id="forgotPassword">
+Forgot Password?
+</button>
+<button class="secondary" id="showSignup">
+Create a New Account
+</button>
+</section>
+<!-- PASSWORD RESET -->
+<section id="resetSection" hidden>
+<h2>Reset Password</h2>
+<form id="resetForm">
+
+Update Password
+
+</form>
+</section>
+<!-- USER PROFILE -->
+<section id="profileSection" hidden>
+<h2>My Account</h2>
+<p id="profileName"></p>
+<p id="profileEmail"></p>
+
+Logout
+
+</section>
+<p id="message" aria-live="polite"></p>
+<p>
+<a href="index.html">Return to FROSTIFY Music</a>
+</p>
+</div>
+<script>
+// SUPABASE PROJECT DETAILS
+const SUPABASE_URL =
+"https://gpsefofycuciijcftldj.supabase.co";
+const SUPABASE_KEY =
+"sb_publishable_0rSNW2RBz6uD27fm9leH7g_9glH_RHN";
+const SITE_URL =
+"https://ogunbadejomayowa-afk.github.io/FROSTIFY/";
+const AUTH_URL = SITE_URL + "auth.html";
+const db = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+// PAGE ELEMENTS
+const signupSection =
+document.getElementById("signupSection");
+const loginSection =
+document.getElementById("loginSection");
+const resetSection =
+document.getElementById("resetSection");
+const profileSection =
+document.getElementById("profileSection");
+const messageBox =
+document.getElementById("message");
+function showMessage(text) {
+    messageBox.textContent = text;
+}
+function showSection(section) {
+    signupSection.hidden = true;
+    loginSection.hidden = true;
+    resetSection.hidden = true;
+    profileSection.hidden = true;
+    section.hidden = false;
+}
+// SWITCH BETWEEN LOGIN AND SIGNUP
+document.getElementById("showLogin").onclick = () => {
+    showSection(loginSection);
+    showMessage("");
+};
+document.getElementById("showSignup").onclick = () => {
+    showSection(signupSection);
+    showMessage("");
+};
+// CREATE ACCOUNT
+document.getElementById("signupForm").onsubmit =
+async (event) => {
+    event.preventDefault();
+    showMessage("Creating your account...");
+    const name =
+    document.getElementById("fullName").value.trim();
+    const email =
+    document.getElementById("signupEmail").value.trim();
+    const password =
+    document.getElementById("signupPassword").value;
+    const { data, error } = await db.auth.signUp({
+        email,
+        password,
+        options: {
+            data: {
+                full_name: name
+            },
+            emailRedirectTo: AUTH_URL
+        }
+    });
+    if (error) {
+        showMessage(error.message);
+        return;
+    }
+    if (data.session) {
+        showMessage("Account created successfully!");
+    } else {
+        showMessage(
+            "Account created. Please check your email to confirm your account."
+        );
+    }
+};
+// LOGIN
+document.getElementById("loginForm").onsubmit =
+async (event) => {
+    event.preventDefault();
+    showMessage("Logging in...");
+    const email =
+    document.getElementById("loginEmail").value.trim();
+    const password =
+    document.getElementById("loginPassword").value;
+    const { error } = await db.auth.signInWithPassword({
+        email,
+        password
+    });
+    if (error) {
+        showMessage(error.message);
+        return;
+    }
+    showMessage("Login successful!");
+};
+// GOOGLE LOGIN
+async function googleLogin() {
+    showMessage("Connecting to Google...");
+    const { error } = await db.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+            redirectTo: AUTH_URL
+        }
+    });
+    if (error) {
+        showMessage(error.message);
+    }
+}
+document.getElementById("googleLogin").onclick =
+googleLogin;
+document.getElementById("googleSignup").onclick =
+googleLogin;
+// FORGOT PASSWORD
+document.getElementById("forgotPassword").onclick =
+async () => {
+    const email = prompt(
+        "Enter your registered email address:"
+    );
+    if (!email || !email.trim()) return;
+    showMessage("Sending password reset instructions...");
+    const { error } =
+    await db.auth.resetPasswordForEmail(
+        email.trim(),
+        {
+            redirectTo: AUTH_URL
+        }
+    );
+    if (error) {
+        showMessage(error.message);
+    } else {
+        showMessage(
+            "Check your email for password reset instructions."
+        );
+    }
+};
+// UPDATE PASSWORD
+document.getElementById("resetForm").onsubmit =
+async (event) => {
+    event.preventDefault();
+    const password =
+    document.getElementById("newPassword").value;
+    showMessage("Updating password...");
+    const { error } = await db.auth.updateUser({
+        password
+    });
+    if (error) {
+        showMessage(error.message);
+        return;
+    }
+    await db.auth.signOut();
+    showSection(loginSection);
+    showMessage("Password updated successfully. You can now log in.");
+};
+// DISPLAY PROFILE
+function displayProfile(user) {
+    if (!user) {
+        showSection(loginSection);
+        return;
+    }
+    showSection(profileSection);
+    document.getElementById("profileName").textContent =
+    "Name: " +
+    (user.user_metadata.full_name || "FROSTIFY User");
+    document.getElementById("profileEmail").textContent =
+    "Email: " + user.email;
+}
+// LOGOUT
+document.getElementById("logoutButton").onclick =
+async () => {
+    const { error } = await db.auth.signOut();
+    if (error) {
+        showMessage(error.message);
+        return;
+    }
+    showSection(loginSection);
+    showMessage("You have logged out successfully.");
+};
+// CHECK EXISTING SESSION
+async function initializeAccount() {
+    const { data, error } = await db.auth.getSession();
+    if (error) {
+        showMessage(error.message);
+        return;
+    }
+    displayProfile(data.session?.user || null);
+}
+// LISTEN FOR ACCOUNT CHANGES
+db.auth.onAuthStateChange((event, session) => {
+    if (event === "PASSWORD_RECOVERY") {
+        showSection(resetSection);
+        showMessage("Enter your new password.");
+        return;
+    }
+    if (event === "SIGNED_IN") {
+        displayProfile(session?.user || null);
+    }
+    if (event === "SIGNED_OUT") {
+        showSection(loginSection);
+    }
+});
+// START
+initializeAccount();
+</script>
+</body>
+</html>
