@@ -100,7 +100,15 @@ const SUPABASE_URL = "https://gpsefofycuciijcftldj.supabase.co";
 const SUPABASE_KEY = "sb_publishable_0rSNW2RBz6uD27fm9leH7g_9glH_RHN";
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
-  SUPABASE_KEY
+  SUPABASE_KEY,
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+      storage: window.localStorage
+    }
+  }
 );
 const message = document.getElementById("message");
 const accountForms = document.getElementById("accountForms");
