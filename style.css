@@ -1,0 +1,266 @@
+/* FROSTIFY ORIGINAL DESIGN */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #080D18;
+    color: #F5F8FF;
+    font-family: Arial, sans-serif;
+    padding-bottom: 160px;
+}
+
+/* HEADER */
+
+.header {
+    background: #101A2B;
+    padding: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid #25344A;
+}
+
+.header h1 {
+    color: #65DDFB;
+    font-size: 27px;
+    letter-spacing: 2px;
+}
+
+.header input {
+    padding: 13px 18px;
+    border-radius: 25px;
+    border: 1px solid #354760;
+    background: #1B2940;
+    color: white;
+    outline: none;
+    width: 260px;
+}
+
+.header input::placeholder {
+    color: #A3B2C7;
+}
+
+.header button {
+    background: #65DDFB;
+    color: #08111D;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 25px;
+    font-weight: bold;
+}
+
+/* NAVIGATION */
+
+.navigation {
+    display: flex;
+    gap: 12px;
+    padding: 22px;
+    flex-wrap: wrap;
+}
+
+.navigation button {
+    background: #1B2940;
+    color: white;
+    padding: 12px 20px;
+    border: 1px solid #354760;
+    border-radius: 25px;
+    cursor: pointer;
+}
+
+.navigation button:hover {
+    background: #65DDFB;
+    color: #08111D;
+}
+
+/* MAIN CONTENT */
+
+main {
+    padding: 25px;
+}
+
+.welcome {
+    background: linear-gradient(
+        135deg,
+        #142B48,
+        #173D55,
+        #102033
+    );
+
+    padding: 55px 30px;
+    border-radius: 20px;
+    margin-bottom: 35px;
+}
+
+.welcome h2 {
+    font-size: 34px;
+    margin-bottom: 15px;
+    color: #65DDFB;
+}
+
+.welcome p {
+    color: #C4D4E8;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+/* MUSIC GRID */
+
+.music-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(160px, 1fr));
+
+    gap: 20px;
+    margin-top: 25px;
+}
+
+.song {
+    background: #121E30;
+    padding: 15px;
+    border-radius: 15px;
+    border: 1px solid #24354C;
+    transition: 0.3s;
+}
+
+.song:hover {
+    transform: translateY(-5px);
+    border-color: #65DDFB;
+}
+
+.song img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 12px;
+}
+
+.song h3 {
+    margin-top: 12px;
+    font-size: 17px;
+}
+
+.song p {
+    color: #9EADC2;
+    margin-top: 7px;
+    font-size: 14px;
+}
+
+.song button {
+    margin-top: 13px;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 20px;
+    background: #65DDFB;
+    color: #08111D;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* MUSIC PLAYER */
+
+.music-player {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: #101A2B;
+    border-top: 2px solid #65DDFB;
+    padding: 15px;
+    text-align: center;
+    z-index: 100;
+}
+
+#nowPlaying {
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: #65DDFB;
+}
+
+.controls {
+    margin: 10px;
+}
+
+.controls button {
+    background: #20334B;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 43px;
+    height: 43px;
+    margin: 5px;
+    font-size: 17px;
+    cursor: pointer;
+}
+
+.controls button:hover {
+    background: #65DDFB;
+    color: #08111D;
+}
+
+#progress {
+    width: 55%;
+    accent-color: #65DDFB;
+}
+
+#volume {
+    width: 90px;
+    accent-color: #65DDFB;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media screen and (max-width: 600px) {
+
+    .header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .header h1 {
+        text-align: center;
+    }
+
+    .header input {
+        width: 100%;
+    }
+
+    .header button {
+        width: 100%;
+    }
+
+    .welcome {
+        padding: 35px 20px;
+    }
+
+    .welcome h2 {
+        font-size: 26px;
+    }
+
+    main {
+        padding: 18px;
+    }
+
+    .music-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .song {
+        padding: 10px;
+    }
+
+    .song h3 {
+        font-size: 14px;
+    }
+
+    .navigation {
+        justify-content: center;
+    }
+}
