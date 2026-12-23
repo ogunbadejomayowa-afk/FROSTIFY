@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+    content="width=device-width, initial-scale=1.0">
+
+    <title>Frostify Music</title>
+
+    <meta name="description"
+    content="Discover music, enjoy your favourite songs and create playlists with Frostify Music.">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header class="header">
+
+    <h1>❄ FROSTIFY</h1>
+
+    <input
+    type="search"
+    id="search"
+    placeholder="Search music, artists..."
+    >
+
+    <button id="profile">My Account</button>
+
+</header>
+
+<nav class="navigation">
+
+    <button onclick="showHome()">Discover</button>
+
+    <button onclick="showFavorites()">
+        My Favourites
+    </button>
+
+    <button onclick="showPlaylists()">
+        Playlists
+    </button>
+
+</nav>
+
+<main>
+
+    <section class="welcome">
+
+        <h2>Music for every moment.</h2>
+
+        <p>
+            Discover new sounds.
+            Enjoy your favourite artists.
+        </p>
+
+    </section>
+
+    <section>
+
+        <h2>Featured Music</h2>
+
+        <div id="songList" class="music-grid">
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="music-player">
+
+    <div id="nowPlaying">
+        Choose a song to begin
+    </div>
+
+    <audio id="audio"></audio>
+
+    <div class="controls">
+
+        <button onclick="previousSong()">
+            ⏮
+        </button>
+
+        <button onclick="togglePlay()" id="playBtn">
+            ▶
+        </button>
+
+        <button onclick="nextSong()">
+            ⏭
+        </button>
+
+    </div>
+
+    <input
+    type="range"
+    id="progress"
+    value="0"
+    min="0"
+    max="100"
+    >
+
+    <input
+    type="range"
+    id="volume"
+    value="70"
+    min="0"
+    max="100"
+    >
+
+</footer>
+
+<script src="script.js"></script>
+
+</body>
+</html>
