@@ -62,15 +62,34 @@ gap:15px
 .song{
 background:#142238;
 padding:15px;
-border-radius:12px
+border-radius:12px;
+overflow:hidden
 }
 .cover{
-height:110px;
+width:100%;
+aspect-ratio:1;
+object-fit:cover;
 border-radius:10px;
 background:linear-gradient(135deg,#123456,#65ddfb);
 display:grid;
 place-items:center;
 font-size:40px
+}
+.song h3{
+font-size:16px;
+overflow-wrap:anywhere
+}
+.song p{
+color:#bdc9d8;
+font-size:13px
+}
+.song button{
+font-size:12px
+}
+.song a{
+color:#65ddfb;
+font-size:12px;
+text-decoration:none
 }
 .music-player{
 position:fixed;
@@ -117,6 +136,10 @@ line-height:1.5
 background:#334155;
 color:white
 }
+.status{
+color:#65ddfb;
+margin:15px 0
+}
 [hidden]{display:none!important}
 @media(max-width:500px){
 header{justify-content:center}
@@ -128,7 +151,6 @@ header input{width:100%}
 <body>
 <header>
 <h1>❄ FROSTIFY</h1>
-<input id="search" type="search" placeholder="Search music or artists">
 <button onclick="window.location.href='auth.html'">
 My Account
 </button>
@@ -145,6 +167,12 @@ My Account
 </section>
 <h2>Featured Music</h2>
 <div id="songList" class="music-grid"></div>
+<h2>Online Music Search</h2>
+<p>Search songs, artists and albums from the online catalogue.</p>
+<p id="searchStatus" class="status">
+Start typing to discover music.
+</p>
+<div id="onlineResults" class="music-grid"></div>
 </main>
 <!-- ACCOUNT SECTION -->
 <section id="accountSection" hidden>
@@ -156,45 +184,36 @@ My Account
 <input id="fullName" placeholder="Full name" required>
 <input id="signupEmail" type="email" placeholder="Email address" required>
 <input id="signupPassword" type="password" minlength="6" placeholder="Password (at least 6 characters)" required>
-
-Create Account
-
+<button type="submit">Create Account</button>
 </form>
 <form id="loginForm" hidden>
 <input id="loginEmail" type="email" placeholder="Email address" required>
 <input id="loginPassword" type="password" placeholder="Password" required>
-
-Login
-
+<button type="submit">Login</button>
 </form>
-
+<button class="google" id="googleLogin">
 Continue with Google
-
+</button>
+<button class="secondary" id="forgotPassword">
 Forgot Password?
-
+</button>
 <button type="button" id="switchAuth">
 Already have an account? Login
 </button>
 <p id="authMessage" aria-live="polite"></p>
 </div>
-<!-- PASSWORD RECOVERY -->
 <div id="resetPasswordSection" hidden>
 <h3>Reset Your Password</h3>
 <form id="updatePasswordForm">
 <input id="newPassword" type="password" minlength="6" placeholder="Enter new password" required>
-
-Update Password
-
+<button type="submit">Update Password</button>
 </form>
 </div>
-<!-- USER PROFILE -->
 <div id="userProfile" hidden>
 <h3>My Profile</h3>
 <p id="userName"></p>
 <p id="userEmail"></p>
-
-Logout
-
+<button id="logoutBtn">Logout</button>
 </div>
 <button type="button" id="closeAccount" class="close-btn">
 Close
@@ -214,71 +233,100 @@ Close
 </footer>
 <script>
 // SUPABASE CONNECTION
-const SUPABASE_URL = "https://gpsefofycuciijcftldj.supabase.co";
-const SUPABASE_KEY = "sb_publishable_0rSNW2RBz6uD27fm9leH7g_9glH_RHN";
-const SITE_URL = "https://ogunbadejomayowa-afk.github.io/FROSTIFY/";
+const SUPABASE_URL =
+"https://gpsefofycuciijcftldj.supabase.co";
+const SUPABASE_KEY =
+"sb_publishable_0rSNW2RBz6uD27fm9leH7g_9glH_RHN";
+const SITE_URL =
+"https://ogunbadejomayowa-afk.github.io/FROSTIFY/";
 const db = window.supabase.createClient(
 SUPABASE_URL,
 SUPABASE_KEY
 );
-// MUSIC LIBRARY
+// LOCAL MUSIC LIBRARY
 const songs = [
 {id:1,title:"Northern Lights",artist:"Frostify Originals",audio:"songs/song1.mp3"},
 {id:2,title:"Midnight Dreams",artist:"Frostify Originals",audio:"songs/song2.mp3"},
 {id:3,title:"Ocean Waves",artist:"Frostify Originals",audio:"songs/song3.mp3"},
 {id:4,title:"Golden Moments",artist:"Frostify Originals",audio:"songs/song4.mp3"}
 ];
-const audio=document.getElementById("audio");
-const songList=document.getElementById("songList");
-const nowPlaying=document.getElementById("nowPlaying");
-const playBtn=document.getElementById("playBtn");
-const progress=document.getElementById("progress");
-const volume=document.getElementById("volume");
-let currentIndex=0;
+// PLAYER ELEMENTS
+const audio = document.getElementById("audio");
+const songList = document.getElementById("songList");
+const nowPlaying = document.getElementById("nowPlaying");
+const playBtn = document.getElementById("playBtn");
+const progress = document.getElementById("progress");
+const volume = document.getElementById("volume");
+let currentIndex = 0;
+let currentQueue = songs;
 // SAVED DATA
-let favorites=JSON.parse(localStorage.getItem("frostifyFavorites")||"[]");
-let playlists=JSON.parse(localStorage.getItem("frostifyPlaylists")||"[]");
-// DISPLAY SONGS
+let favorites = JSON.parse(
+localStorage.getItem("frostifyFavorites") || "[]"
+);
+let playlists = JSON.parse(
+localStorage.getItem("frostifyPlaylists") || "[]"
+);
+// DISPLAY LOCAL SONGS
 function displaySongs(list){
-songList.innerHTML="";
-if(list.length===0){
-songList.textContent="No songs found.";
+songList.innerHTML = "";
+if(list.length === 0){
+songList.textContent = "No songs found.";
 return;
 }
-list.forEach(song=>{
-const card=document.createElement("div");
-card.className="song";
-const cover=document.createElement("div");
-cover.className="cover";
-cover.textContent="❄";
-const title=document.createElement("h3");
-title.textContent=song.title;
-const artist=document.createElement("p");
-artist.textContent=song.artist;
-const play=document.createElement("button");
-play.textContent="▶ Play";
-play.onclick=()=>playSong(song.id);
-const fav=document.createElement("button");
-fav.textContent=favorites.includes(song.id)?"♥":"♡";
-fav.onclick=()=>favoriteSong(song.id);
+list.forEach(song => {
+const card = document.createElement("div");
+card.className = "song";
+const cover = document.createElement("div");
+cover.className = "cover";
+cover.textContent = "❄";
+const title = document.createElement("h3");
+title.textContent = song.title;
+const artist = document.createElement("p");
+artist.textContent = song.artist;
+const play = document.createElement("button");
+play.textContent = "▶ Play";
+play.onclick = () => {
+playQueue(list, song.id);
+};
+const fav = document.createElement("button");
+fav.textContent =
+favorites.includes(song.id) ? "♥" : "♡";
+fav.onclick = () => favoriteSong(song.id);
 card.append(cover,title,artist,play,fav);
 songList.appendChild(card);
 });
 }
-// PLAY MUSIC
-function playSong(id){
-const index=songs.findIndex(s=>s.id===id);
-if(index<0)return;
-currentIndex=index;
-audio.src=songs[index].audio;
-nowPlaying.textContent=songs[index].title+" — "+songs[index].artist;
-audio.play().catch(()=>{
-alert("This song could not play. Check that its MP3 file has been uploaded to the songs folder.");
+// PLAY LOCAL MUSIC
+function playQueue(list,id){
+currentQueue = list;
+const index = list.findIndex(s => s.id === id);
+if(index < 0)return;
+currentIndex = index;
+audio.src = list[index].audio;
+nowPlaying.textContent =
+list[index].title + " — " + list[index].artist;
+audio.play().catch(() => {
+alert("Could not play this song. Check that its MP3 file has been uploaded.");
 });
 }
+// PLAY ONLINE MUSIC PREVIEWS
+function playOnlineSong(song){
+if(!song.previewUrl){
+alert("A preview is not available for this song.");
+return;
+}
+currentQueue = [];
+audio.src = song.previewUrl;
+nowPlaying.textContent =
+song.title + " — " + song.artist;
+audio.play().catch(() => {
+alert("This preview could not be played.");
+});
+}
+// PLAYER CONTROLS
 function togglePlay(){
 if(!audio.src){
-playSong(songs[0].id);
+playQueue(songs,songs[0].id);
 return;
 }
 if(audio.paused){
@@ -288,110 +336,214 @@ audio.pause();
 }
 }
 function nextSong(){
-currentIndex=(currentIndex+1)%songs.length;
-playSong(songs[currentIndex].id);
+if(!currentQueue.length)return;
+currentIndex =
+(currentIndex + 1) % currentQueue.length;
+playQueue(currentQueue,currentQueue[currentIndex].id);
 }
 function previousSong(){
-currentIndex=(currentIndex-1+songs.length)%songs.length;
-playSong(songs[currentIndex].id);
+if(!currentQueue.length)return;
+currentIndex =
+(currentIndex - 1 + currentQueue.length) % currentQueue.length;
+playQueue(currentQueue,currentQueue[currentIndex].id);
 }
-// PLAYER CONTROLS
-audio.onplay=()=>playBtn.textContent="⏸";
-audio.onpause=()=>playBtn.textContent="▶";
-audio.ontimeupdate=()=>{
+audio.onplay = () => playBtn.textContent = "⏸";
+audio.onpause = () => playBtn.textContent = "▶";
+audio.ontimeupdate = () => {
 if(audio.duration){
-progress.value=audio.currentTime/audio.duration*100;
+progress.value =
+audio.currentTime / audio.duration * 100;
 }
 };
-audio.onended=nextSong;
-progress.oninput=()=>{
+audio.onended = nextSong;
+progress.oninput = () => {
 if(audio.duration){
-audio.currentTime=progress.value/100*audio.duration;
+audio.currentTime =
+progress.value / 100 * audio.duration;
 }
 };
-volume.oninput=()=>{
-audio.volume=volume.value/100;
+volume.oninput = () => {
+audio.volume = volume.value / 100;
 };
-audio.volume=.7;
+audio.volume = 0.7;
 // FAVOURITES
 function favoriteSong(id){
-favorites=favorites.includes(id)
-?favorites.filter(x=>x!==id)
-:[...favorites,id];
-localStorage.setItem("frostifyFavorites",JSON.stringify(favorites));
+favorites = favorites.includes(id)
+? favorites.filter(x => x !== id)
+: [...favorites,id];
+localStorage.setItem(
+"frostifyFavorites",
+JSON.stringify(favorites)
+);
 showHome();
 }
 function showHome(){
 displaySongs(songs);
 }
 function showFavorites(){
-displaySongs(songs.filter(s=>favorites.includes(s.id)));
+displaySongs(
+songs.filter(s => favorites.includes(s.id))
+);
 }
 // PLAYLISTS
 function showPlaylists(){
-const name=prompt("Enter a name for your playlist:");
+const name = prompt("Enter a name for your playlist:");
 if(name && name.trim()){
 playlists.push({
 name:name.trim(),
 songs:[]
 });
-localStorage.setItem("frostifyPlaylists",JSON.stringify(playlists));
-alert("Playlist created: "+name.trim());
-}
-}
-// SEARCH
-document.getElementById("search").oninput=e=>{
-const q=e.target.value.toLowerCase();
-displaySongs(
-songs.filter(s=>
-(s.title+" "+s.artist).toLowerCase().includes(q)
-)
+localStorage.setItem(
+"frostifyPlaylists",
+JSON.stringify(playlists)
 );
-};
+alert("Playlist created: " + name.trim());
+}
+}
+// ONLINE MUSIC SEARCH
+const searchInput = document.getElementById("search");
+const onlineResults = document.getElementById("onlineResults");
+const searchStatus = document.getElementById("searchStatus");
+let searchTimer;
+searchInput.addEventListener("input", () => {
+clearTimeout(searchTimer);
+const query = searchInput.value.trim();
+if(query.length < 2){
+onlineResults.innerHTML = "";
+searchStatus.textContent =
+"Type at least two letters to search music.";
+return;
+}
+searchStatus.textContent = "Searching online music catalogue...";
+searchTimer = setTimeout(() => {
+searchOnlineMusic(query);
+},500);
+});
+async function searchOnlineMusic(query){
+onlineResults.innerHTML = "";
+try{
+const url =
+"https://itunes.apple.com/search?term=" +
+encodeURIComponent(query) +
+"&entity=song&limit=40";
+const response = await fetch(url);
+if(!response.ok){
+throw new Error("Search service is temporarily unavailable.");
+}
+const data = await response.json();
+onlineResults.innerHTML = "";
+if(!data.results || data.results.length === 0){
+searchStatus.textContent = "No matching music found.";
+return;
+}
+searchStatus.textContent =
+data.resultCount + " online results found.";
+data.results.forEach(song => {
+const card = document.createElement("div");
+card.className = "song";
+const cover = document.createElement("img");
+cover.className = "cover";
+cover.src = song.artworkUrl100
+? song.artworkUrl100.replace("100x100","300x300")
+: "";
+cover.alt = "Album artwork";
+const title = document.createElement("h3");
+title.textContent = song.trackName || "Unknown song";
+const artist = document.createElement("p");
+artist.textContent = "Artist: " +
+(song.artistName || "Unknown artist");
+const album = document.createElement("p");
+album.textContent = "Album: " +
+(song.collectionName || "Unknown album");
+const date = document.createElement("p");
+date.textContent = song.releaseDate
+? "Released: " + new Date(song.releaseDate).getFullYear()
+: "";
+const play = document.createElement("button");
+play.textContent = song.previewUrl
+? "▶ Play Preview"
+: "Preview unavailable";
+play.disabled = !song.previewUrl;
+play.onclick = () => playOnlineSong({
+title:song.trackName,
+artist:song.artistName,
+previewUrl:song.previewUrl
+});
+const link = document.createElement("a");
+link.href = song.trackViewUrl || "#";
+link.target = "_blank";
+link.rel = "noopener noreferrer";
+link.textContent = "Open in Apple Music / iTunes";
+card.append(
+cover,
+title,
+artist,
+album,
+date,
+play,
+document.createElement("br"),
+link
+);
+onlineResults.appendChild(card);
+});
+}catch(error){
+searchStatus.textContent =
+"Search failed. Check your internet connection and try again.";
+console.error(error);
+}
+}
 // ACCOUNT INTERFACE
-const accountSection=document.getElementById("accountSection");
-const authForms=document.getElementById("authForms");
-const userProfile=document.getElementById("userProfile");
-const authMessage=document.getElementById("authMessage");
-const resetPasswordSection=document.getElementById("resetPasswordSection");
-let loginMode=false;
+const accountSection =
+document.getElementById("accountSection");
+const authForms =
+document.getElementById("authForms");
+const userProfile =
+document.getElementById("userProfile");
+const authMessage =
+document.getElementById("authMessage");
+const resetPasswordSection =
+document.getElementById("resetPasswordSection");
+let loginMode = false;
 function message(text){
-authMessage.textContent=text;
+authMessage.textContent = text;
 }
 function openAccount(){
-accountSection.hidden=false;
+accountSection.hidden = false;
 message("");
 }
-// OPEN ACCOUNT
-document.getElementById("profile").onclick=openAccount;
-// CLOSE ACCOUNT
-document.getElementById("closeAccount").onclick=()=>{
-accountSection.hidden=true;
+document.getElementById("closeAccount").onclick = () => {
+accountSection.hidden = true;
 };
-// SWITCH BETWEEN SIGNUP AND LOGIN
-document.getElementById("switchAuth").onclick=()=>{
-loginMode=!loginMode;
-document.getElementById("signupForm").hidden=loginMode;
-document.getElementById("loginForm").hidden=!loginMode;
-document.getElementById("authTitle").textContent=
-loginMode?"Login":"Create Account";
-document.getElementById("switchAuth").textContent=
-loginMode?"New here? Create Account":"Already have an account? Login";
+// SWITCH LOGIN AND SIGNUP
+document.getElementById("switchAuth").onclick = () => {
+loginMode = !loginMode;
+document.getElementById("signupForm").hidden = loginMode;
+document.getElementById("loginForm").hidden = !loginMode;
+document.getElementById("authTitle").textContent =
+loginMode ? "Login" : "Create Account";
+document.getElementById("switchAuth").textContent =
+loginMode
+? "New here? Create Account"
+: "Already have an account? Login";
 message("");
 };
 // SIGN UP
-document.getElementById("signupForm").onsubmit=async e=>{
+document.getElementById("signupForm").onsubmit =
+async e => {
 e.preventDefault();
 message("Creating your account...");
-const name=document.getElementById("fullName").value.trim();
-const email=document.getElementById("signupEmail").value.trim();
-const password=document.getElementById("signupPassword").value;
-const {data,error}=await db.auth.signUp({
+const name =
+document.getElementById("fullName").value.trim();
+const email =
+document.getElementById("signupEmail").value.trim();
+const password =
+document.getElementById("signupPassword").value;
+const {data,error} = await db.auth.signUp({
 email,
 password,
 options:{
 data:{full_name:name},
-emailRedirectTo:https://ogunbadejomayowa-afk.github.io/FROSTIFY/
+emailRedirectTo:SITE_URL
 }
 });
 if(error){
@@ -400,17 +552,20 @@ return;
 }
 message(
 data.session
-?"Account created successfully!"
-:"Check your email to confirm your account."
+? "Account created successfully!"
+: "Check your email to confirm your account."
 );
 };
 // LOGIN
-document.getElementById("loginForm").onsubmit=async e=>{
+document.getElementById("loginForm").onsubmit =
+async e => {
 e.preventDefault();
 message("Logging in...");
-const email=document.getElementById("loginEmail").value.trim();
-const password=document.getElementById("loginPassword").value;
-const {error}=await db.auth.signInWithPassword({
+const email =
+document.getElementById("loginEmail").value.trim();
+const password =
+document.getElementById("loginPassword").value;
+const {error} = await db.auth.signInWithPassword({
 email,
 password
 });
@@ -421,12 +576,13 @@ return;
 message("Login successful!");
 };
 // GOOGLE LOGIN
-document.getElementById("googleLogin").onclick=async()=>{
+document.getElementById("googleLogin").onclick =
+async () => {
 message("Connecting to Google...");
-const {error}=await db.auth.signInWithOAuth({
+const {error} = await db.auth.signInWithOAuth({
 provider:"google",
 options:{
-redirectTo:https://ogunbadejomayowa-afk.github.io/FROSTIFY/
+redirectTo:SITE_URL
 }
 });
 if(error){
@@ -434,54 +590,61 @@ message(error.message);
 }
 };
 // FORGOT PASSWORD
-document.getElementById("forgotPassword").onclick=async()=>{
-const email=prompt("Enter your account email address:");
+document.getElementById("forgotPassword").onclick =
+async () => {
+const email = prompt(
+"Enter your account email address:"
+);
 if(!email || !email.trim())return;
 message("Sending password reset instructions...");
-const {error}=await db.auth.resetPasswordForEmail(
+const {error} = await db.auth.resetPasswordForEmail(
 email.trim(),
 {
-redirectTo:https://ogunbadejomayowa-afk.github.io/FROSTIFY/
+redirectTo:SITE_URL
 }
 );
 message(
 error
-?error.message
-:"Password reset instructions have been sent if that email belongs to an account."
+? error.message
+: "Check your email for password reset instructions."
 );
 };
-// UPDATE PASSWORD AFTER RECOVERY
-document.getElementById("updatePasswordForm").onsubmit=async e=>{
+// UPDATE PASSWORD
+document.getElementById("updatePasswordForm").onsubmit =
+async e => {
 e.preventDefault();
-const password=document.getElementById("newPassword").value;
+const password =
+document.getElementById("newPassword").value;
 message("Updating password...");
-const {error}=await db.auth.updateUser({
+const {error} = await db.auth.updateUser({
 password
 });
 if(error){
 message(error.message);
 return;
 }
-resetPasswordSection.hidden=true;
-message("Your password has been updated successfully. You can now log in.");
 await db.auth.signOut();
-authForms.hidden=false;
-userProfile.hidden=true;
+resetPasswordSection.hidden = true;
+authForms.hidden = false;
+userProfile.hidden = true;
+message("Password updated successfully. You can now log in.");
 };
-// UPDATE ACCOUNT DISPLAY
+// ACCOUNT DISPLAY
 function updateAccount(user){
-authForms.hidden=!!user;
-userProfile.hidden=!user;
+authForms.hidden = !!user;
+userProfile.hidden = !user;
 if(user){
-document.getElementById("userName").textContent=
-"Name: "+(user.user_metadata.full_name||"FROSTIFY User");
-document.getElementById("userEmail").textContent=
-"Email: "+user.email;
+document.getElementById("userName").textContent =
+"Name: " +
+(user.user_metadata.full_name || "FROSTIFY User");
+document.getElementById("userEmail").textContent =
+"Email: " + user.email;
 }
 }
 // LOGOUT
-document.getElementById("logoutBtn").onclick=async()=>{
-const {error}=await db.auth.signOut();
+document.getElementById("logoutBtn").onclick =
+async () => {
+const {error} = await db.auth.signOut();
 if(error){
 message(error.message);
 return;
@@ -489,23 +652,30 @@ return;
 updateAccount(null);
 message("You have logged out.");
 };
-// AUTHENTICATION SESSION
+// CHECK LOGIN SESSION
 async function startAuthentication(){
-const {data,error}=await db.auth.getSession();
+const {data,error} = await db.auth.getSession();
 if(error){
-message(error.message);
+console.error(error);
 return;
 }
-updateAccount(data.session?.user||null);
-// LISTEN FOR LOGIN, LOGOUT AND RECOVERY
-db.auth.onAuthStateChange((event,session)=>{
-updateAccount(session?.user||null);
-if(event==="PASSWORD_RECOVERY"){
-accountSection.hidden=false;
-authForms.hidden=true;
-userProfile.hidden=true;
-resetPasswordSection.hidden=false;
+updateAccount(data.session?.user || null);
+db.auth.onAuthStateChange((event,session) => {
+if(event === "PASSWORD_RECOVERY"){
+accountSection.hidden = false;
+authForms.hidden = true;
+userProfile.hidden = true;
+resetPasswordSection.hidden = false;
 message("Enter your new password.");
+return;
+}
+if(event === "SIGNED_IN"){
+accountSection.hidden = false;
+resetPasswordSection.hidden = true;
+updateAccount(session?.user || null);
+}
+if(event === "SIGNED_OUT"){
+updateAccount(null);
 }
 });
 }
