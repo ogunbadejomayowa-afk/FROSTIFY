@@ -1,2 +1,2 @@
-# Maben
+# MAYBEN
 My personal music streaming platform 
